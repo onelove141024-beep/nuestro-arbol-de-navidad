@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f2ea">
+  <title>Nuestro árbol de Navidad</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="eyebrow">✦ UNA NAVIDAD PARA RECORDAR ✦</div>
+    <h1>Nuestro árbol<br>de Navidad</h1>
+    <p>Un detalle, una dedicatoria y mucho cariño.</p>
+    <div class="lights">✧　·　✦　·　✧　·　✦　·　✧</div>
+  </header>
+
+  <main>
+    <section class="tree-section">
+      <div class="tree" aria-label="Árbol de Navidad decorado">
+        <div class="star">★</div>
+        <div class="tier tier-one"><i>✦</i><b>♡</b><i>✧</i></div>
+        <div class="tier tier-two"><i>♡</i><b>✦</b><i>♡</i><em>✧</em></div>
+        <div class="tier tier-three"><i>✧</i><b>♡</b><i>✦</i><em>♡</em><small>✧</small></div>
+        <div class="trunk"></div>
+      </div>
+      <h2>Regalitos bajo el árbol</h2>
+      <p class="muted">Cada regalo confirmado aparecerá aquí. ¡La sorpresa se abrirá en Navidad!</p>
+      <div id="gift-grid" class="gift-grid"><p class="muted">Cargando los regalitos…</p></div>
+      <p id="countdown" class="countdown"></p>
+    </section>
+
+    <section class="panel">
+      <h2>Deja un regalo 🎁</h2>
+      <p class="muted">Elige un detalle y personalízalo con tu mensaje.</p>
+      <form id="gift-form">
+        <label>Tu nombre<input name="sender" maxlength="60" required placeholder="¿Quién envía este regalo?"></label>
+        <label>Tipo de regalo
+          <select name="kind"><option>Regalo sorpresa</option><option>Sobre de cariño</option><option>Deseo navideño</option></select>
+        </label>
+        <label>Nombre para quien es (opcional)<input name="recipient" maxlength="60" placeholder="Destinatario"></label>
+        <label>Dedicatoria<textarea name="message" maxlength="300" required placeholder="Escribe tus buenos deseos…"></textarea></label>
+        <label>Aporte en soles (opcional)<input name="amount" type="number" min="0" step="0.50" placeholder="S/ 0.00"></label>
+        <button type="submit">Confirmar mi regalo</button>
+        <p id="form-status" class="status" role="status"></p>
+      </form>
+    </section>
+
+    <section class="panel payment">
+      <h2>💚 Yape o Plin</h2>
+      <p>Si deseas enviar un aporte económico, puedes hacerlo al siguiente número:</p>
+      <div class="phone">936 435 885</div>
+      <button class="secondary" id="copy-number" type="button">Copiar número</button>
+      <p class="small">Después de realizar tu aporte, confirma tu regalo en el formulario. No compartas datos bancarios ni claves.</p>
+    </section>
+  </main>
+  <footer>Hecho con cariño para compartir la magia de la Navidad ✨</footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>

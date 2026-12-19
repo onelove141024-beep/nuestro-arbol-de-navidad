@@ -1,0 +1,27 @@
+NUESTRO ÁRBOL DE NAVIDAD — paquete inicial
+
+Incluye:
+- index.html: página del árbol y formulario.
+- styles.css: diseño crema, salvia, rosa suave y dorado.
+- app.js: regalos compartidos y actualización en tiempo real.
+- supabase.sql: tabla y permisos básicos.
+
+IMPORTANTE:
+Este paquete todavía NO está publicado y no tiene una URL pública. Para que todos vean los mismos regalos hace falta configurar una base de datos y alojar la página. Las dos opciones tienen planes gratuitos.
+
+PASOS:
+1. Crear un proyecto en https://supabase.com (plan gratuito).
+2. En Supabase > SQL Editor, ejecutar el contenido de supabase.sql.
+3. En Project Settings > API, copiar Project URL y la clave anon/public.
+4. Pegarlas en app.js en SUPABASE_URL y SUPABASE_ANON_KEY.
+5. Subir la carpeta a un repositorio de GitHub.
+6. En https://vercel.com, importar ese repositorio y desplegarlo (plan gratuito).
+7. Compartir el enlace de Vercel con familiares y amigos.
+
+NOTAS DE SEGURIDAD Y FUNCIONAMIENTO:
+- La clave anon/public está diseñada para estar en el navegador; nunca pegues una service_role key.
+- El formulario registra la confirmación del regalo; no verifica automáticamente que un Yape/Plin haya sido pagado.
+- El número 936 435 885 se muestra como dato para transferir.
+- La apertura visual se programa para el 25/12/2026, hora de Perú. Los regalos no se borran ni se transfieren.
+- Para evitar spam o mensajes abusivos antes de compartir públicamente, conviene añadir moderación, límites de envío y CAPTCHA.
+- La política pública de lectura permite que todos vean los nombres/mensajes guardados. No introducir información sensible.
