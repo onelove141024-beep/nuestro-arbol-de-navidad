@@ -20,7 +20,11 @@ function renderGift(g){
 async function loadGifts(){
   if(!db){grid.innerHTML='<p class="muted">La página está diseñada. Falta conectar la base de datos compartida para mostrar regalos de todos.</p>';return}
   const {data,error}=await db.from("gifts").select("id,sender,kind,message,created_at").order("created_at",{ascending:true});
-  if(error){grid.textContent="No se pudieron cargar los regalos.";return}
+  if(error){
+  console.error("Error de Supabase:", error);
+  grid.textContent = "Error: " + error.message;
+  return;
+}
   grid.replaceChildren();
   if(!data.length){grid.innerHTML='<p class="muted">Aún no hay regalitos. ¡Sé el primero!</p>';return}
   data.forEach(g=>grid.append(renderGift(g)));
