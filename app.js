@@ -188,20 +188,22 @@ function showTree(tree) {
       ? `Con cariño para ${tree.recipient_name}.`
       : "Cada regalo confirmado aparecerá aquí.";
 
-  const paymentParts = [];
+  
+const paymentInfo = $("#payment-info");
 
-  if (tree.yape_number) {
-    paymentParts.push(`Yape: ${tree.yape_number}`);
+if (paymentInfo) {
+  if (tree.slug === "arbol-santiago-2026") {
+    paymentInfo.innerHTML = `
+      Escanea este QR para enviar tu regalo a Santiago 💚
+      <img src="YAPE.png"
+        alt="QR de Yape de Santiago"
+        style="width:220px;max-width:100%;display:block;margin:15px auto;">
+    `;
+  } else {
+    paymentInfo.textContent =
+      "El propietario todavía no ha agregado su código QR de pago.";
   }
-
-  if (tree.plin_number) {
-    paymentParts.push(`Plin: ${tree.plin_number}`);
-  }
-
-  $("#payment-info").textContent =
-    paymentParts.length
-      ? paymentParts.join(" · ")
-      : "El propietario todavía no ha agregado sus datos de pago.";
+}
 
   message(giftStatus, "");
   message(settingsStatus, "");
