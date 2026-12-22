@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f7f2ea">
   <title>Nuestro árbol de Navidad</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -9,65 +10,163 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="hero">
-    <div class="eyebrow">✦ UNA NAVIDAD PARA RECORDAR ✦</div>
-    <h1>Nuestro árbol<br>de Navidad</h1>
-    <p>Un detalle, una dedicatoria y mucho cariño.</p>
-    <div class="lights">✧　·　✦　·　✧　·　✦　·　✧</div>
-  </header>
 
-  <main>
-    <section class="tree-section">
-      <div class="tree" aria-label="Árbol de Navidad decorado">
-        <div class="star">★</div>
-        <div class="tier tier-one"><i>✦</i><b>♡</b><i>✧</i></div>
-        <div class="tier tier-two"><i>♡</i><b>✦</b><i>♡</i><em>✧</em></div>
-        <div class="tier tier-three"><i>✧</i><b>♡</b><i>✦</i><em>♡</em><small>✧</small></div>
-        <div class="trunk"></div>
-      </div>
-      <h2>Regalitos bajo el árbol</h2>
-      <p class="muted">Cada regalo confirmado aparecerá aquí. ¡La sorpresa se abrirá en Navidad!</p>
-      <div id="gift-grid" class="gift-grid"><p class="muted">Cargando los regalitos…</p></div>
-      <p id="countdown" class="countdown"></p>
-    </section>
+<header class="hero">
+  <div class="eyebrow">✦ UNA NAVIDAD PARA RECORDAR ✦</div>
+  <h1>Nuestro árbol<br>de Navidad</h1>
+  <p>Un detalle, una dedicatoria y mucho cariño.</p>
+  <div class="lights">✧　·　✦　·　✧　·　✦　·　✧</div>
+</header>
 
-    <section class="panel">
-      <h2>Deja un regalo 🎁</h2>
-      <p class="muted">Elige un detalle y personalízalo con tu mensaje.</p>
-      <form id="gift-form">
-        <label>Tu nombre<input name="sender" maxlength="60" required placeholder="¿Quién envía este regalo?"></label>
-        <label>Tipo de regalo
-          <select name="kind"><option>Regalo sorpresa</option><option>Sobre de cariño</option><option>Deseo navideño</option></select>
-        </label>
-        <label>Nombre para quien es (opcional)<input name="recipient" maxlength="60" placeholder="Destinatario"></label>
-        <label>Dedicatoria<textarea name="message" maxlength="300" required placeholder="Escribe tus buenos deseos…"></textarea></label>
-        <section class="panel payment">
-  <h2>💚 Yape o Plin</h2>
-  <p>Escanea el código QR para enviar tu aporte de Navidad.</p>
+<main>
 
- <div id="payment-qr" class="payment-qr">
-  <img src="YAPE.png" alt="Código QR para enviar regalos por Yape">
-</div>
+  <section class="panel" id="account-panel">
+    <h2>Tu espacio navideño ✨</h2>
+    <p class="muted">Regístrate o inicia sesión para administrar tu árbol.</p>
 
-  <p class="small">
-    Después de realizar tu aporte, confirma tu regalo en el formulario.
-    Tu información de pago permanece protegida.
-  </p>
-</section>
-        <label>Aporte en soles (opcional)<input name="amount" type="number" min="0" step="0.50" placeholder="S/ 0.00"></label>
-        <button type="submit">Confirmar mi regalo</button>
-        <p id="form-status" class="status" role="status"></p>
-      </form>
-    </section>
+    <form id="account-form">
+      <label>Tu nombre
+        <input name="display_name" maxlength="60"
+          placeholder="Tu nombre">
+      </label>
 
-    
-    
+      <label>Correo electrónico
+        <input name="email" type="email" required
+          placeholder="correo@ejemplo.com">
+      </label>
 
+      <label>Contraseña
+        <input name="password" type="password"
+          minlength="6" required placeholder="Mínimo 6 caracteres">
+      </label>
 
+      <button type="submit" data-mode="signup">
+        Crear mi cuenta
+      </button>
 
-  </main>
-  <footer>Hecho con cariño para compartir la magia de la Navidad ✨</footer>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js"></script>
+      <button type="submit" data-mode="login">
+        Ya tengo una cuenta
+      </button>
+
+      <p id="account-status" class="status" role="status"></p>
+    </form>
+
+    <button type="button" id="logout-button" hidden>
+      Cerrar sesión
+    </button>
+  </section>
+
+  <section class="panel" id="owner-panel" hidden>
+    <h2>Personaliza tu árbol 🎄</h2>
+
+    <form id="tree-settings-form">
+      <label>Nombre del árbol
+        <input name="title" maxlength="80" required>
+      </label>
+
+      <label>Nombre del propietario
+        <input name="owner_name" maxlength="60">
+      </label>
+
+      <label>¿Para quién es?
+        <input name="recipient_name" maxlength="60">
+      </label>
+
+      <label>Número de Yape
+        <input name="yape_number" maxlength="30">
+      </label>
+
+      <label>Número de Plin
+        <input name="plin_number" maxlength="30">
+      </label>
+
+      <button type="submit">Guardar personalización</button>
+      <p id="settings-status" class="status" role="status"></p>
+    </form>
+
+    <p>Tu enlace para compartir:</p>
+    <input id="tree-link" readonly>
+    <button type="button" id="copy-tree-link">
+      Copiar enlace
+    </button>
+  </section>
+
+  <section class="tree-section">
+    <div class="tree" aria-label="Árbol de Navidad decorado">
+      <div class="star">★</div>
+      <div class="tier tier-one"><i>✦</i><b>♡</b><i>✧</i></div>
+      <div class="tier tier-two"><i>♡</i><b>✦</b><i>♡</i><em>✧</em></div>
+      <div class="tier tier-three"><i>✧</i><b>♡</b><i>✦</i><em>♡</em><small>✧</small></div>
+      <div class="trunk"></div>
+    </div>
+
+    <h2 id="tree-heading">Regalitos bajo el árbol</h2>
+    <p id="tree-description" class="muted">
+      Cada regalo confirmado aparecerá aquí.
+    </p>
+
+    <div id="payment-details" class="panel payment">
+      <h2>💚 Yape o Plin</h2>
+      <p id="payment-info">
+        Consulta los datos de pago del propietario.
+      </p>
+    </div>
+
+    <div id="gift-grid" class="gift-grid">
+      <p class="muted">Cargando los regalitos…</p>
+    </div>
+
+    <p id="countdown" class="countdown"></p>
+  </section>
+
+  <section class="panel" id="gift-panel">
+    <h2>Deja un regalo 🎁</h2>
+    <p class="muted">
+      Elige un detalle y personalízalo con tu mensaje.
+    </p>
+
+    <form id="gift-form">
+      <label>Tu nombre
+        <input name="sender" maxlength="60" required
+          placeholder="¿Quién envía este regalo?">
+      </label>
+
+      <label>Tipo de regalo
+        <select name="kind">
+          <option>Regalo sorpresa</option>
+          <option>Sobre de cariño</option>
+          <option>Deseo navideño</option>
+        </select>
+      </label>
+
+      <label>Nombre para quien es (opcional)
+        <input name="recipient" maxlength="60"
+          placeholder="Destinatario">
+      </label>
+
+      <label>Dedicatoria
+        <textarea name="message" maxlength="300"
+          required placeholder="Escribe tus buenos deseos…"></textarea>
+      </label>
+
+      <label>Aporte en soles (opcional)
+        <input name="amount" type="number"
+          min="0" step="0.50" placeholder="S/ 0.00">
+      </label>
+
+      <button type="submit">Confirmar mi regalo</button>
+      <p id="form-status" class="status" role="status"></p>
+    </form>
+  </section>
+
+</main>
+
+<footer>
+  Hecho con cariño para compartir la magia de la Navidad ✨
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+
 </body>
 </html>
