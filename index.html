@@ -47,13 +47,23 @@
       </form>
     </section>
 
-    <section class="panel payment">
-      <h2>💚 Yape o Plin</h2>
-      <p>Si deseas enviar un aporte económico, puedes hacerlo al siguiente número:</p>
-      <div class="phone">936 435 885</div>
-      <button class="secondary" id="copy-number" type="button">Copiar número</button>
-      <p class="small">Después de realizar tu aporte, confirma tu regalo en el formulario. No compartas datos bancarios ni claves.</p>
-    </section>
+    
+    
+<section class="panel payment">
+  <h2>💚 Yape o Plin</h2>
+  <p>Escanea el código QR para enviar tu aporte de Navidad.</p>
+
+  <div id="payment-qr" class="payment-qr">
+    <p class="muted">El propietario de este árbol aún no ha configurado su QR.</p>
+  </div>
+
+  <p class="small">
+    Después de realizar tu aporte, confirma tu regalo en el formulario.
+    Tu información de pago permanece protegida.
+  </p>
+</section>
+
+
   </main>
   <footer>Hecho con cariño para compartir la magia de la Navidad ✨</footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
