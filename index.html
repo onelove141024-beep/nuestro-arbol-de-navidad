@@ -5,8 +5,10 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f7f2ea">
   <title>Nuestro árbol de Navidad</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -20,6 +22,7 @@
 
 <main>
 
+  <!-- ACCESO DE CLIENTES -->
   <section class="panel" id="account-panel">
     <h2>Tu espacio navideño ✨</h2>
     <p class="muted">Regístrate o inicia sesión para administrar tu árbol.</p>
@@ -50,16 +53,15 @@
 
       <p id="account-status" class="status" role="status"></p>
     </form>
-
-    <button type="button" id="logout-button" hidden>
-      Cerrar sesión
-    </button>
   </section>
 
+  <!-- PANEL PRIVADO DEL PROPIETARIO -->
   <section class="panel" id="owner-panel" hidden>
-    <h2>Personaliza tu árbol 🎄</h2>
+    <h2>Mi espacio navideño 🎄</h2>
+    <p class="muted">Administra y personaliza tu árbol.</p>
 
     <form id="tree-settings-form">
+
       <label>Nombre del árbol
         <input name="title" maxlength="80" required>
       </label>
@@ -81,17 +83,27 @@
       </label>
 
       <button type="submit">Guardar personalización</button>
+
       <p id="settings-status" class="status" role="status"></p>
     </form>
 
-    <p>Tu enlace para compartir:</p>
-    <input id="tree-link" readonly>
-    <button type="button" id="copy-tree-link">
-      Copiar enlace
+    <div class="panel">
+      <h3>Tu enlace público</h3>
+      <p class="muted">Compártelo para recibir regalos y dedicatorias.</p>
+      <input id="tree-link" readonly>
+      <button type="button" id="copy-tree-link">
+        Copiar enlace
+      </button>
+    </div>
+
+    <button type="button" id="logout-button">
+      Cerrar sesión
     </button>
   </section>
 
-  <section class="tree-section">
+  <!-- ÁRBOL INDIVIDUAL -->
+  <section class="tree-section" id="tree-section" hidden>
+
     <div class="tree" aria-label="Árbol de Navidad decorado">
       <div class="star">★</div>
       <div class="tier tier-one"><i>✦</i><b>♡</b><i>✧</i></div>
@@ -100,32 +112,32 @@
       <div class="trunk"></div>
     </div>
 
-    <h2 id="tree-heading">Regalitos bajo el árbol</h2>
-    <p id="tree-description" class="muted">
-      Cada regalo confirmado aparecerá aquí.
-    </p>
+    <h2 id="tree-heading">Mi árbol de Navidad</h2>
+
+    <p id="tree-description" class="muted"></p>
 
     <div id="payment-details" class="panel payment">
       <h2>💚 Yape o Plin</h2>
-      <p id="payment-info">
-        Consulta los datos de pago del propietario.
-      </p>
+      <p id="payment-info"></p>
     </div>
 
-    <div id="gift-grid" class="gift-grid">
-      <p class="muted">Cargando los regalitos…</p>
-    </div>
+    <div id="gift-grid" class="gift-grid"></div>
 
     <p id="countdown" class="countdown"></p>
+
   </section>
 
-  <section class="panel" id="gift-panel">
+  <!-- FORMULARIO DE REGALOS PARA VISITANTES -->
+  <section class="panel" id="gift-panel" hidden>
+
     <h2>Deja un regalo 🎁</h2>
+
     <p class="muted">
       Elige un detalle y personalízalo con tu mensaje.
     </p>
 
     <form id="gift-form">
+
       <label>Tu nombre
         <input name="sender" maxlength="60" required
           placeholder="¿Quién envía este regalo?">
@@ -155,7 +167,9 @@
       </label>
 
       <button type="submit">Confirmar mi regalo</button>
+
       <p id="form-status" class="status" role="status"></p>
+
     </form>
   </section>
 
