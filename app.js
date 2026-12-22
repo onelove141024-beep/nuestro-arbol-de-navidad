@@ -39,10 +39,7 @@ document.querySelector("#gift-form").addEventListener("submit",async e=>{
   status.textContent="¡Tu regalo ya está bajo el árbol! Gracias por tu cariño 💚";
   e.currentTarget.reset(); await loadGifts();
 });
-document.querySelector("#copy-number").addEventListener("click",async()=>{
-  try{await navigator.clipboard.writeText("936435885");document.querySelector("#copy-number").textContent="¡Número copiado!"}
-  catch{document.querySelector("#copy-number").textContent="Número: 936 435 885"}
-});
+
 function tick(){
   const el=document.querySelector("#countdown");
   if(locked()){const ms=CHRISTMAS_UNLOCK-new Date();const days=Math.ceil(ms/86400000);el.textContent=`🎄 Los regalos se abrirán el 25 de diciembre. Faltan ${days} días.`}
