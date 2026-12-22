@@ -11,6 +11,7 @@ const db = window.supabase.createClient(
 const $ = selector => document.querySelector(selector);
 
 const accountForm = $("#account-form");
+const displayNameField = $("#display-name-field");
 const giftForm = $("#gift-form");
 const settingsForm = $("#tree-settings-form");
 
