@@ -1,4 +1,4 @@
-```javascript
+
 // Configuración de Supabase
 const SUPABASE_URL = "https://cbfbbcpwmwdyzdswrwku.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_tTzYK24V0ZpipbmXVkMnJw_OQw-Ght1";
@@ -148,4 +148,4 @@ if (db) {
     )
     .subscribe();
 }
-```
+
