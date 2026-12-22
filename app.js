@@ -1,7 +1,6 @@
 const SUPABASE_URL = "https://cbfbbcpwmwdyzdswrwku.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_tTzYK24V0ZpipbmXVkMnJw_OQw-Ght1";
 
-const DEFAULT_TREE_ID = "115823cb-f55d-4a72-a8fc-cf12869977ba";
 const CHRISTMAS_UNLOCK = new Date("2026-12-25T00:00:00-05:00");
 
 const db = window.supabase.createClient(
@@ -19,9 +18,16 @@ const accountStatus = $("#account-status");
 const settingsStatus = $("#settings-status");
 const giftStatus = $("#form-status");
 
+const accountPanel = $("#account-panel");
+const ownerPanel = $("#owner-panel");
+const treeSection = $(".tree-section");
+const giftPanel = $("#gift-panel");
+const logoutButton = $("#logout-button");
+
 let currentUser = null;
 let currentTree = null;
 let giftsChannel = null;
+let routeVersion = 0;
 
 function message(element, text) {
   if (element) element.textContent = text;
@@ -41,6 +47,21 @@ function makeSlug(name, userId) {
     .slice(0, 35);
 
   return `${clean || "mi-arbol"}-${userId.slice(0, 8)}`;
+}
+
+function stopGiftSubscription() {
+  if (giftsChannel) {
+    db.removeChannel(giftsChannel);
+    giftsChannel = null;
+  }
+}
+
+function hideAllSections() {
+  accountPanel.hidden = true;
+  ownerPanel.hidden = true;
+  treeSection.hidden = true;
+  giftPanel.hidden = true;
+  logoutButton.hidden = true;
 }
 
 async function ensureOwnerTree(user) {
@@ -86,40 +107,41 @@ async function ensureOwnerTree(user) {
 }
 
 async function loadCurrentTree() {
-  let tree = null;
+  const thisRoute = ++routeVersion;
 
   const requestedSlug =
     new URLSearchParams(window.location.search).get("tree");
+
+  let tree = null;
 
   if (requestedSlug) {
     const { data, error } = await db
       .from("trees")
       .select("*")
       .eq("slug", requestedSlug)
+      .eq("is_public", true)
       .maybeSingle();
 
     if (error) throw error;
+
+    if (!data) {
+      throw new Error("Este árbol no existe o no está publicado.");
+    }
+
     tree = data;
 
   } else if (currentUser) {
     tree = await ensureOwnerTree(currentUser);
 
   } else {
-    const { data, error } = await db
-      .from("trees")
-      .select("*")
-      .eq("id", DEFAULT_TREE_ID)
-      .maybeSingle();
-
-    if (error) throw error;
-    tree = data;
+    currentTree = null;
+    stopGiftSubscription();
+    hideAllSections();
+    accountPanel.hidden = false;
+    return;
   }
 
-  if (!tree) {
-    throw new Error(
-      "No encontramos este árbol. Comprueba el enlace."
-    );
-  }
+  if (thisRoute !== routeVersion) return;
 
   currentTree = tree;
   showTree(tree);
@@ -127,21 +149,17 @@ async function loadCurrentTree() {
 
 function showTree(tree) {
   const isOwner =
-    currentUser && currentUser.id === tree.owner_id;
+    !!currentUser && currentUser.id === tree.owner_id;
 
-  $("#tree-heading").textContent =
-    `Regalitos bajo ${tree.title}`;
+  hideAllSections();
 
-  $("#tree-description").textContent =
-    tree.recipient_name
-      ? `Con cariño para ${tree.recipient_name}.`
-      : "Cada regalo confirmado aparecerá aquí.";
-
-  $("#account-form").hidden = !!currentUser;
-  $("#logout-button").hidden = !currentUser;
-  $("#owner-panel").hidden = !isOwner;
+  treeSection.hidden = false;
 
   if (isOwner) {
+    ownerPanel.hidden = false;
+    logoutButton.hidden = false;
+    giftPanel.hidden = true;
+
     settingsForm.elements.title.value = tree.title || "";
     settingsForm.elements.owner_name.value = tree.owner_name || "";
     settingsForm.elements.recipient_name.value =
@@ -152,13 +170,22 @@ function showTree(tree) {
       tree.plin_number || "";
 
     const link = new URL(window.location.href);
+    link.search = "";
     link.searchParams.set("tree", tree.slug);
+
     $("#tree-link").value = link.toString();
 
-    if (!new URLSearchParams(window.location.search).has("tree")) {
-      window.history.replaceState({}, "", link.toString());
-    }
+  } else {
+    giftPanel.hidden = false;
   }
+
+  $("#tree-heading").textContent =
+    `Regalitos bajo ${tree.title}`;
+
+  $("#tree-description").textContent =
+    tree.recipient_name
+      ? `Con cariño para ${tree.recipient_name}.`
+      : "Cada regalo confirmado aparecerá aquí.";
 
   const paymentParts = [];
 
@@ -175,15 +202,12 @@ function showTree(tree) {
       ? paymentParts.join(" · ")
       : "El propietario todavía no ha agregado sus datos de pago.";
 
-  const qr = $("#payment-qr");
-  if (qr) {
-    qr.hidden = tree.id !== DEFAULT_TREE_ID;
-  }
-
-  $("#gift-panel").hidden = false;
+  message(giftStatus, "");
+  message(settingsStatus, "");
 
   loadGifts();
   subscribeToGifts();
+  tick();
 }
 
 function renderGift(gift) {
@@ -216,14 +240,18 @@ function renderGift(gift) {
 async function loadGifts() {
   if (!currentTree) return;
 
+  const treeId = currentTree.id;
   const grid = $("#gift-grid");
+
   grid.textContent = "Cargando regalitos…";
 
   const { data, error } = await db
     .from("gifts")
     .select("id,sender,kind,message,created_at")
-    .eq("tree_id", currentTree.id)
+    .eq("tree_id", treeId)
     .order("created_at", { ascending: true });
+
+  if (!currentTree || currentTree.id !== treeId) return;
 
   if (error) {
     console.error("Error cargando regalos:", error);
@@ -247,34 +275,39 @@ async function loadGifts() {
 }
 
 function subscribeToGifts() {
-  if (giftsChannel) {
-    db.removeChannel(giftsChannel);
-  }
+  stopGiftSubscription();
+
+  if (!currentTree) return;
+
+  const treeId = currentTree.id;
 
   giftsChannel = db
-    .channel(`gift-updates-${currentTree.id}`)
+    .channel(`gift-updates-${treeId}`)
     .on(
       "postgres_changes",
       {
         event: "INSERT",
         schema: "public",
         table: "gifts",
-        filter: `tree_id=eq.${currentTree.id}`
+        filter: `tree_id=eq.${treeId}`
       },
       () => loadGifts()
     )
     .subscribe();
 }
 
+// REGISTRO E INICIO DE SESIÓN
+
 accountForm.addEventListener("submit", async event => {
   event.preventDefault();
 
-  const mode = event.submitter?.dataset.mode;
+  const mode = event.submitter?.dataset.mode || "login";
   const form = new FormData(accountForm);
 
-  const email = form.get("email").trim();
-  const password = form.get("password");
-  const displayName = form.get("display_name").trim();
+  const email = String(form.get("email") || "").trim();
+  const password = String(form.get("password") || "");
+  const displayName =
+    String(form.get("display_name") || "").trim();
 
   const buttons = accountForm.querySelectorAll("button");
   buttons.forEach(button => button.disabled = true);
@@ -287,7 +320,9 @@ accountForm.addEventListener("submit", async event => {
         email,
         password,
         options: {
-          data: { display_name: displayName }
+          data: {
+            display_name: displayName || email.split("@")[0]
+          }
         }
       });
 
@@ -301,7 +336,7 @@ accountForm.addEventListener("submit", async event => {
         return;
       }
 
-      message(accountStatus, "¡Cuenta creada!");
+      message(accountStatus, "¡Cuenta creada correctamente!");
 
     } else {
       const { error } = await db.auth.signInWithPassword({
@@ -310,6 +345,8 @@ accountForm.addEventListener("submit", async event => {
       });
 
       if (error) throw error;
+
+      message(accountStatus, "¡Bienvenido a tu espacio navideño!");
     }
 
   } catch (error) {
@@ -320,6 +357,8 @@ accountForm.addEventListener("submit", async event => {
   }
 });
 
+// GUARDAR PERSONALIZACIÓN
+
 settingsForm.addEventListener("submit", async event => {
   event.preventDefault();
 
@@ -328,11 +367,11 @@ settingsForm.addEventListener("submit", async event => {
   const form = new FormData(settingsForm);
 
   const changes = {
-    title: form.get("title").trim(),
-    owner_name: form.get("owner_name").trim(),
-    recipient_name: form.get("recipient_name").trim(),
-    yape_number: form.get("yape_number").trim(),
-    plin_number: form.get("plin_number").trim()
+    title: String(form.get("title") || "").trim(),
+    owner_name: String(form.get("owner_name") || "").trim(),
+    recipient_name: String(form.get("recipient_name") || "").trim(),
+    yape_number: String(form.get("yape_number") || "").trim(),
+    plin_number: String(form.get("plin_number") || "").trim()
   };
 
   message(settingsStatus, "Guardando…");
@@ -355,6 +394,8 @@ settingsForm.addEventListener("submit", async event => {
   message(settingsStatus, "¡Tu árbol se actualizó correctamente! 💚");
 });
 
+// REGALOS
+
 giftForm.addEventListener("submit", async event => {
   event.preventDefault();
 
@@ -367,10 +408,10 @@ giftForm.addEventListener("submit", async event => {
 
   const entry = {
     tree_id: currentTree.id,
-    sender: form.get("sender").trim(),
-    recipient: form.get("recipient").trim() || null,
+    sender: String(form.get("sender") || "").trim(),
+    recipient: String(form.get("recipient") || "").trim() || null,
     kind: form.get("kind"),
-    message: form.get("message").trim(),
+    message: String(form.get("message") || "").trim(),
     amount: Number(form.get("amount") || 0)
   };
 
@@ -394,13 +435,19 @@ giftForm.addEventListener("submit", async event => {
   await loadGifts();
 });
 
-$("#logout-button").addEventListener("click", async () => {
+// CERRAR SESIÓN
+
+logoutButton.addEventListener("click", async () => {
+  message(settingsStatus, "Cerrando sesión…");
+
   const { error } = await db.auth.signOut();
 
   if (error) {
-    message(accountStatus, "No se pudo cerrar sesión: " + error.message);
+    message(settingsStatus, "No se pudo cerrar sesión: " + error.message);
   }
 });
+
+// COPIAR ENLACE
 
 $("#copy-tree-link").addEventListener("click", async () => {
   try {
@@ -413,9 +460,10 @@ $("#copy-tree-link").addEventListener("click", async () => {
   }
 });
 
+// CUENTA REGRESIVA
+
 function tick() {
   const element = $("#countdown");
-
   if (!element) return;
 
   if (locked()) {
@@ -432,6 +480,8 @@ function tick() {
   }
 }
 
+// INICIO DE LA APLICACIÓN
+
 async function startApp() {
   try {
     const { data, error } = await db.auth.getSession();
@@ -446,10 +496,15 @@ async function startApp() {
   } catch (error) {
     console.error("Error iniciando la aplicación:", error);
 
-    message(
-      $("#gift-grid"),
-      "No pudimos cargar el árbol: " + error.message
-    );
+    hideAllSections();
+
+    accountPanel.hidden = !currentUser;
+
+    const grid = $("#gift-grid");
+    if (grid) {
+      grid.textContent =
+        "No pudimos cargar la aplicación: " + error.message;
+    }
   }
 }
 
@@ -461,7 +516,7 @@ db.auth.onAuthStateChange((event, session) => {
         await loadCurrentTree();
 
       } catch (error) {
-        console.error(error);
+        console.error("Error al cambiar de sesión:", error);
         message(accountStatus, error.message);
       }
     }, 0);
