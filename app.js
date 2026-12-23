@@ -372,7 +372,7 @@ let qrUrl = currentTree.qr_url || "";
 
 if (qrFile) {
   const extension = qrFile.name.split(".").pop().toLowerCase();
-  const filePath = `${currentTree.id}/${Date.now()}.${extension}`;
+  const filePath = `${currentUser.id}/${Date.now()}.${extension}`;
 
   const { error: uploadError } = await db.storage
     .from("tree-qrs")
