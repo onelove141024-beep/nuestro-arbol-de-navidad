@@ -70,14 +70,17 @@
         <input name="recipient_name" maxlength="60">
       </label>
 
-      <label>Número de Yape
-        <input name="yape_number" maxlength="30">
-      </label>
-
-      <label>Número de Plin
-        <input name="plin_number" maxlength="30">
-      </label>
-
+      <label>QR de pago (Yape o Plin)
+  <input
+    type="file"
+    id="qr-file"
+    name="qr_file"
+    accept="image/png,image/jpeg"
+  >
+</label>
+<p class="muted">
+  Sube la imagen de tu QR para recibir aportes de forma segura.
+</p>
       <button type="submit">Guardar personalización</button>
 
       <p id="settings-status" class="status" role="status"></p>
