@@ -20,6 +20,7 @@ const settingsStatus = $("#settings-status");
 const giftStatus = $("#form-status");
 
 const accountPanel = $("#account-panel");
+const pricingPanel = $("#pricing-panel");
 const ownerPanel = $("#owner-panel");
 const treeSection = $(".tree-section");
 const giftPanel = $("#gift-panel");
@@ -59,6 +60,7 @@ function stopGiftSubscription() {
 
 function hideAllSections() {
   accountPanel.hidden = true;
+  pricingPanel.hidden = true;
   ownerPanel.hidden = true;
   treeSection.hidden = true;
   giftPanel.hidden = true;
@@ -138,6 +140,7 @@ async function loadCurrentTree() {
     stopGiftSubscription();
     hideAllSections();
     accountPanel.hidden = false;
+    pricingPanel.hidden = false;
     return;
   }
 
