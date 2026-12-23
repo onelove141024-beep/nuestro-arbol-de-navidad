@@ -165,10 +165,7 @@ function showTree(tree) {
     settingsForm.elements.owner_name.value = tree.owner_name || "";
     settingsForm.elements.recipient_name.value =
       tree.recipient_name || "";
-    settingsForm.elements.yape_number.value =
-      tree.yape_number || "";
-    settingsForm.elements.plin_number.value =
-      tree.plin_number || "";
+   
 
     const link = new URL(window.location.href);
     link.search = "";
@@ -192,16 +189,18 @@ function showTree(tree) {
 const paymentInfo = $("#payment-info");
 
 if (paymentInfo) {
-  if (tree.slug === "arbol-santiago-2026") {
+  if (tree.qr_url) {
     paymentInfo.innerHTML = `
-      Escanea este QR para enviar tu regalo a Santiago 💚
-      <img src="YAPE.png"
-        alt="QR de Yape de Santiago"
-        style="width:220px;max-width:100%;display:block;margin:15px auto;">
+      Escanea este QR para enviar tu regalo 💚
+      <img
+        src="${tree.qr_url}"
+        alt="QR de pago"
+        style="width:220px;max-width:100%;display:block;margin:15px auto;"
+      >
     `;
   } else {
     paymentInfo.textContent =
-      "El propietario todavía no ha agregado su código QR de pago.";
+      "El propietario todavía no ha agregado su QR de pago.";
   }
 }
 
@@ -369,13 +368,38 @@ settingsForm.addEventListener("submit", async event => {
 
   const form = new FormData(settingsForm);
 
-  const changes = {
-    title: String(form.get("title") || "").trim(),
-    owner_name: String(form.get("owner_name") || "").trim(),
-    recipient_name: String(form.get("recipient_name") || "").trim(),
-    yape_number: String(form.get("yape_number") || "").trim(),
-    plin_number: String(form.get("plin_number") || "").trim()
-  };
+  const qrFile = $("#qr-file")?.files?.[0];
+let qrUrl = currentTree.qr_url || "";
+
+if (qrFile) {
+  const extension = qrFile.name.split(".").pop().toLowerCase();
+  const filePath = `${currentTree.id}/${Date.now()}.${extension}`;
+
+  const { error: uploadError } = await db.storage
+    .from("tree-qrs")
+    .upload(filePath, qrFile, {
+      upsert: true,
+      contentType: qrFile.type
+    });
+
+  if (uploadError) {
+    message(settingsStatus, "Error al subir QR: " + uploadError.message);
+    return;
+  }
+
+  const { data: publicData } = db.storage
+    .from("tree-qrs")
+    .getPublicUrl(filePath);
+
+  qrUrl = publicData.publicUrl;
+}
+
+const changes = {
+  title: String(form.get("title") || "").trim(),
+  owner_name: String(form.get("owner_name") || "").trim(),
+  recipient_name: String(form.get("recipient_name") || "").trim(),
+  qr_url: qrUrl
+};
 
   message(settingsStatus, "Guardando…");
 
