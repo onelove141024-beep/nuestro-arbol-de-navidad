@@ -90,8 +90,7 @@ async function ensureOwnerTree(user) {
     title: `Árbol de ${name} 2026`,
     owner_name: name,
     recipient_name: "",
-    yape_number: "",
-    plin_number: "",
+   
     theme: {},
     is_public: true
   };
